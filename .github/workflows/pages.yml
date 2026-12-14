@@ -17,6 +17,16 @@ jobs:
           mkdir -p _site
           cat bundle/part_* | base64 -d | tar xz -C _site
           touch _site/.nojekyll
+      - name: Point every page to the real site (nexweb.co.il)
+        run: |
+          rm -rf _site && mkdir -p _site && cd _site
+          touch .nojekyll
+          page() {
+            printf '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>NEXWEB | nexweb.co.il</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="%s"><meta http-equiv="refresh" content="0; url=%s"><script>location.replace("%s")</script></head><body><p>האתר של NEXWEB נמצא בכתובת <a href="%s">%s</a></p></body></html>\n' "$2" "$2" "$2" "$2" "$2" > "$1"
+          }
+          for p in index accessibility 404; do page "$p.html" "https://nexweb.co.il/"; done
+          for p in clinic coach contractor realestate restaurant shop; do page "$p.html" "https://nexweb.co.il/projects"; done
+          ls -la
       - name: Publish to gh-pages branch
         run: |
           cd _site
